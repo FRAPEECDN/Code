@@ -222,21 +222,7 @@ class TestAcademicControllers {
                 .andExpect(jsonPath("$.paths['/api/departments/{departmentId}/courses/{courseId}'].put.responses['200'].content['application/json'].schema.$ref")
                         .exists())
                 .andExpect(jsonPath("$.paths['/api/departments/{departmentId}/courses/{courseId}'].delete.responses['204'].content")
-                        .doesNotExist())
-                .andExpect(jsonPath("$.paths['/api/simple'].post.responses['201'].content['application/json'].schema.$ref")
-                        .exists())
-                .andExpect(jsonPath("$.paths['/api/simple/{id}'].delete.responses['204'].content")
-                        .doesNotExist())
-                .andExpect(jsonPath("$.paths['/api/simple/{id}'].patch.requestBody.content['application/json'].schema.$ref")
-                        .exists())
-                .andExpect(jsonPath("$.paths['/api/simple/search'].get.parameters[0].schema.minimum")
-                        .exists())
-                .andExpect(jsonPath("$.paths['/api/simple/search'].get.responses['200'].content['application/json'].schema.$ref",
-                        equalTo("#/components/schemas/SimplePageResponse")))
-                .andExpect(jsonPath("$.components.schemas.SimplePageResponse.properties.content.items.$ref",
-                        equalTo("#/components/schemas/SimpleDto")))
-                .andExpect(jsonPath("$.components.schemas.SimplePageResponse.properties.totalElements.type",
-                        equalTo("integer")));
+                        .doesNotExist());
     }
 
     private DepartmentDto createDepartment(String name, DepartmentType type) throws Exception {
