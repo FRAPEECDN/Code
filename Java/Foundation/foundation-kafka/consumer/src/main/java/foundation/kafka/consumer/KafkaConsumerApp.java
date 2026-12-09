@@ -57,16 +57,17 @@ public final class KafkaConsumerApp {
     }
 
     private static void waitForQuit(KafkaConsumer<String, byte[]> consumer, AtomicBoolean stopping) {
-        Scanner input = new Scanner(System.in);
-        while (!stopping.get() && input.hasNextLine()) {
-            if ("q".equalsIgnoreCase(input.nextLine().trim())) {
-                stopping.set(true);
-                consumer.wakeup();
-                return;
+        try (Scanner input = new Scanner(System.in)) {
+            while (!stopping.get() && input.hasNextLine()) {
+                if ("q".equalsIgnoreCase(input.nextLine().trim())) {
+                    stopping.set(true);
+                    consumer.wakeup();
+                    return;
+                }
             }
-        }
-        if (stopping.compareAndSet(false, true)) {
-            consumer.wakeup();
+            if (stopping.compareAndSet(false, true)) {
+                consumer.wakeup();
+            }
         }
     }
 

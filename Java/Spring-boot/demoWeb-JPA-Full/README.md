@@ -3,8 +3,7 @@
 A Spring Boot 4 / Java 25 demo that extends the basic JPA CRUD application with
 several related entities and repositories. Goal 1 focuses on persistence
 mapping: scalar field types, enum storage, and common table relationships.
-The existing `/api/simple` CRUD example remains available alongside student,
-department, and course APIs.
+The project includes student, department, and course APIs.
 
 ## What this project demonstrates
 
@@ -68,12 +67,12 @@ demoWeb-JPA-Full/
 ├── docker/postgres/init/01-schema.sql    # Tables for all demo entities
 ├── scripts/                              # PostgreSQL and debugger helpers
 ├── src/main/java/com/fp/boot_demo_web/
-│   ├── controller/                       # Simple, student, department, and course APIs
-│   ├── model/dto/                          # Simple and academic API DTOs
-│   ├── model/entities/                    # Simple, department, course, student, profile
+│   ├── controller/                       # Student, department, and course APIs
+│   ├── model/dto/                          # Academic API DTOs
+│   ├── model/entities/                    # Department, course, student, profile
 │   ├── model/enums/                       # CourseLevel and DepartmentType
 │   ├── repository/                        # One Spring Data repository per entity
-│   └── service/                           # Simple, student, and department services
+│   └── service/                           # Student and department services
 ├── src/main/resources/application.yml
 ├── src/test/                              # Unit, repository, MVC, and integration tests
 ├── compose.yaml
@@ -89,25 +88,6 @@ API operation responses return JSON except the explicitly empty `204` responses.
 describes the request parameters, DTO schemas, and responses at
 <http://localhost:8081/v3/api-docs>; Swagger UI is at
 <http://localhost:8081/swagger-ui/index.html>.
-
-### Simple records
-
-The simple-record API is mapped under `/api/simple`.
-
-| Method and route | Success response | Other documented responses |
-| --- | --- | --- |
-| `GET /api/simple` | `200` — array of `SimpleDto` | `500` — unexpected server error |
-| `GET /api/simple/{id}` | `200` — `SimpleDto` | `400` — invalid ID syntax; `404` — record not found; `500` |
-| `GET /api/simple/search?page=0&size=10` | `200` — Spring `Page<SimpleDto>` (`content`, page metadata and total count) | `400` — `page` below 0 or `size` below 1; `500` |
-| `POST /api/simple` | `201` — created `SimpleDto` | `400` — malformed/invalid body; `409` — positive ID supplied; `500` |
-| `PUT /api/simple/{id}` | `200` — updated `SimpleDto` | `400` — malformed/invalid input; `404` — record not found; `409` — nonzero body ID differs from path; `500` |
-| `PATCH /api/simple/{id}` | `200` — updated `SimpleDto` | `400` — malformed/invalid name; `404` — record not found; `500` |
-| `DELETE /api/simple/{id}` | `204` — empty response | `400` — invalid ID syntax; `404` — record not found; `500` |
-
-`SimpleDto` names must be nonblank and 3–50 characters. The database generates
-the identifier: POST and PUT bodies may omit `id`, set it to `null` or `0`, or
-(for PUT only) set it to the path ID. PATCH changes only `name` and takes a
-body such as `{"name":"pear"}`.
 
 ### Students, registrations, and profiles
 
@@ -143,9 +123,8 @@ body such as `{"name":"pear"}`.
 DTO validation failures, malformed JSON, and invalid integer path/query
 parameters return `400` with Spring `ProblemDetail`. Missing resources return
 `404` with the JSON string `"Request resource not found"`. Service-level
-conflicts return `409` with `"Internal conflict happened."`. The simple
-service's mapped internal failure returns `500` with `"Server error"`; other
-unexpected server errors use Spring Boot's error response. `204` responses
+conflicts return `409` with `"Internal conflict happened."`. Unexpected server
+errors use Spring Boot's error response. `204` responses
 have no response body. The application does not configure authentication or
 authorization.
 
