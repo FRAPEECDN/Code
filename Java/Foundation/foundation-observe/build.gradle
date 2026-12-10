@@ -1,0 +1,35 @@
+plugins {
+    id 'base'
+}
+
+subprojects {
+    apply plugin: 'application'
+
+    repositories {
+        mavenCentral()
+    }
+
+    sourceSets {
+        main.java.srcDir rootProject.file('shared/src/main/java')
+        test.java.srcDir rootProject.file('shared/src/test/java')
+    }
+
+    dependencies {
+        implementation platform(libs.opentelemetry.bom)
+        implementation libs.opentelemetry.api
+        implementation libs.opentelemetry.sdk
+        implementation libs.opentelemetry.exporter.otlp
+
+        testImplementation libs.junit.jupiter
+        testImplementation libs.opentelemetry.sdk.testing
+        testRuntimeOnly libs.junit.platform.launcher
+    }
+
+    tasks.named('test') {
+        useJUnitPlatform()
+    }
+}
+
+tasks.named('build') {
+    dependsOn subprojects.collect { "${it.path}:build" }
+}

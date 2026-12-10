@@ -2,6 +2,8 @@
 
 This folder contains independent Java learning projects and Spring Boot demos. It is a collection of projects, not a single build; each project has its own build files and instructions.
 
+For the shared Java and Spring Boot observability demo, see [OBSERVABILITY.md](OBSERVABILITY.md).
+
 ## Project areas
 
 | Folder | What is here |

@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: demoWeb-Jpa-observe
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:validate}
+    show-sql: ${JPA_SHOW_SQL:false}
+    open-in-view: false
+
+server:
+  port: ${SERVER_PORT:8081}
+
+observability:
+  service-name: ${OTEL_SERVICE_NAME:${spring.application.name}}
+  otlp:
+    endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
