@@ -1,0 +1,14 @@
+spring:
+  application:
+    name: demoWeb-REST
+  http:
+    client:
+      connect-timeout: 2s
+      read-timeout: 5s
+
+server:
+  port: ${SERVER_PORT:8081}
+
+demo:
+  external-api:
+    base-url: ${EXTERNAL_API_BASE_URL:https://jsonplaceholder.typicode.com}

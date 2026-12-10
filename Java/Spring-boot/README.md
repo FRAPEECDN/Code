@@ -1,6 +1,6 @@
 # Spring Boot Demos
 
-All eight projects in this folder use Spring Boot 4 and target Java 25 only; there are no Java 17 or Java 21 variants here. Each project is built independently. Its README has the complete prerequisites and build, run, and test instructions.
+All nine projects in this folder use Spring Boot 4 and target Java 25 only; there are no Java 17 or Java 21 variants here. Each project is built independently. Its README has the complete prerequisites and build, run, and test instructions.
 
 | Project | What it demonstrates |
 | --- | --- |
@@ -9,6 +9,7 @@ All eight projects in this folder use Spring Boot 4 and target Java 25 only; the
 | [demoWeb-JPA-Full](demoWeb-JPA-Full/README.md) | A Spring Data JPA mapping demo with scalar types, ordinal and string enums, one-to-one, one-to-many, many-to-one, and many-to-many relationships, plus repositories. |
 | [demoWeb-Jdbc](demoWeb-Jdbc/README.md) | The same validated Spring MVC CRUD API implemented with Spring JDBC and parameterized SQL, without JPA or an ORM. |
 | [demoWeb-mongo](demoWeb-mongo/README.md) | The same validated Spring MVC CRUD API backed by Spring Data MongoDB, storing simple records as MongoDB documents. |
+| [demoWeb-REST](demoWeb-REST/README.md) | An outbound HTTP integration using Spring `RestClient`, with configurable timeouts, upstream error mapping, and mocked HTTP tests. |
 | [securityDemo-Jwt](securityDemo-Jwt/README.md) | Stateless bearer-token authentication with a custom JWT filter, in-memory users, role and authority authorization, CSRF protection, and OpenAPI/Swagger. |
 | [securityDemo-BasicAuth](securityDemo-BasicAuth/README.md) | Spring Security with in-memory users, HTTP Basic and form login, role- and authority-based endpoint rules, method security, CSRF, and OpenAPI/Swagger. |
 | [securityDemo-Totp](securityDemo-Totp/README.md) | Password login followed by a TOTP multifactor challenge, with post-MFA role authorization, session security, CSRF protection, and OpenAPI/Swagger. |

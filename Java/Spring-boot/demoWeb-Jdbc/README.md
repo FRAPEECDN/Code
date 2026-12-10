@@ -83,8 +83,6 @@ It uses `JdbcTemplate` for SQL and maps result rows explicitly to
 [`SimpleController`](src/main/java/com/fp/boot_demo_web/controller/SimpleController.java)
 maps the CRUD API under `/api/simple`.
 
-| Method | Route | Description |
-| --- | --- | --- |
 | Method | Route | Description | Typical response |
 | --- | --- | --- | --- |
 | GET | `/api/simple` | List all records | `200 OK` |

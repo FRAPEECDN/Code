@@ -25,7 +25,7 @@ so batched spans/logs and the final metric collection are flushed.
 ## Run with the local observability stack
 
 From the `Java` directory, start the services described in
-[`OBSERVABILITY.md`](../OBSERVABILITY.md):
+[`OBSERVABILITY.md`](../../OBSERVABILITY.md):
 
 ```powershell
 docker compose -f ..\Docker\java-observability-dev\docker-compose.yml up -d

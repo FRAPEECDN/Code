@@ -4,20 +4,20 @@ This repository collects development examples and reusable project templates. It
 
 ## Java
 
-`Java/Foundation` contains starter templates for foundational Java projects:
+`Java` contains independent Java learning projects and Spring Boot demos:
 
-- `foundation-gradle-template` is a Gradle multi-project template targeting Java 17, 21, and 25, with shared code and optional version-specific modules.
-- `foundation-maven-template` is the equivalent Maven reactor template, also targeting Java 17, 21, and 25.
-- `Spring-boot` is reserved for Spring Boot examples; it is currently empty.
+- [Foundation](Java/Foundation/README.md) includes Java fundamentals, collections, I/O, JDBC, MongoDB, Kafka, observability, and reusable Gradle and Maven templates. Several projects include Java 17, 21, and 25 variants.
+- [Spring Boot](Java/Spring-boot/README.md) contains nine standalone web, outbound HTTP, and security demos, including CRUD APIs backed by JPA, JDBC, and MongoDB, an observability example, and authentication examples.
 
-Each Foundation template has its own README with structure and build instructions.
+Each project has its own README with prerequisites and build, run, and test instructions.
 
 ## Docker
 
-`Docker` contains local development environments managed with Docker Compose:
+[`Docker`](Docker/README.md) contains local development environments managed with Docker Compose:
 
 - `kafka-dev-docker`: single-node Kafka for application development and testing.
-- `kafka-observability-dev`: Grafana, Prometheus, Loki, Tempo, and Alloy for observing the Kafka environment and Java applications.
+- `kafka-observability-dev`: Grafana, Prometheus, Loki, Tempo, and Alloy for local application observability, with optional Kafka UI.
+- `java-observability-dev`: a Kafka-free observability stack for Java and Spring Boot applications.
 - `mongodb-docker-secrets-package`: MongoDB with Mongo Express.
 - `postgres-db`: PostgreSQL with Docker Secrets.
 - `postgres-db-admin`: PostgreSQL and pgAdmin with Docker Secrets.
