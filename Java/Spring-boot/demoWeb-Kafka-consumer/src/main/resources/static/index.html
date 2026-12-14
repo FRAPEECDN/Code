@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kafka Simple Record Events</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172033; background: #f3f6fb; }
+    body { max-width: 1000px; margin: 3rem auto; padding: 0 1.25rem; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    h1 { margin-bottom: .35rem; }
+    p { color: #526078; }
+    button { border: 0; border-radius: .45rem; background: #2457c5; color: white; padding: .65rem 1rem; cursor: pointer; }
+    button:hover { background: #1948ad; }
+    .panel { margin-top: 1.5rem; border-radius: .75rem; background: white; box-shadow: 0 4px 20px #1f355112; overflow: hidden; }
+    .status { padding: .85rem 1rem; color: #526078; border-bottom: 1px solid #e4e9f1; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: .8rem 1rem; border-bottom: 1px solid #e4e9f1; }
+    th { color: #526078; font-size: .85rem; }
+    .empty { padding: 2rem 1rem; text-align: center; color: #526078; }
+    code { color: #2457c5; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Kafka Simple Record Events</h1>
+      <p>Live view of create, update, and delete events from the Kafka producer.</p>
+    </div>
+    <button id="refresh" type="button">Refresh</button>
+  </header>
+  <main class="panel">
+    <div id="status" class="status" role="status">Connecting to the consumer…</div>
+    <table>
+      <thead>
+        <tr><th>Operation</th><th>ID</th><th>Name</th><th>Event time</th></tr>
+      </thead>
+      <tbody id="events"></tbody>
+    </table>
+    <div id="empty" class="empty" hidden>No events received yet. Create a record in the producer service to see it here.</div>
+  </main>
+  <p>REST endpoint: <code>/api/events</code> · API docs: <a href="/swagger-ui/index.html">Swagger UI</a></p>
+  <script>
+    const status = document.querySelector("#status");
+    const events = document.querySelector("#events");
+    const empty = document.querySelector("#empty");
+
+    async function refreshEvents() {
+      try {
+        const response = await fetch("/api/events", { headers: { Accept: "application/json" } });
+        if (!response.ok) throw new Error(`Request failed (${response.status})`);
+        const received = await response.json();
+        events.replaceChildren(...received.map((event) => {
+          const row = document.createElement("tr");
+          for (const value of [
+            event.operation,
+            event.record.id,
+            event.record.name,
+            new Date(event.occurredAt).toLocaleString()
+          ]) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.append(cell);
+          }
+          return row;
+        }));
+        empty.hidden = received.length > 0;
+        status.textContent = `Showing ${received.length} of the latest 100 received events. Refreshes every 2 seconds.`;
+      } catch (error) {
+        status.textContent = `Could not load events: ${error.message}`;
+      }
+    }
+
+    document.querySelector("#refresh").addEventListener("click", refreshEvents);
+    refreshEvents();
+    window.setInterval(refreshEvents, 2000);
+  </script>
+</body>
+</html>

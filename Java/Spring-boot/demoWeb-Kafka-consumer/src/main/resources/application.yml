@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: demoWeb-Kafka-consumer
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: simple-record-events-web
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.value.default.type: com.fp.boot_demo_kafka_consumer.messaging.SimpleEvent
+        spring.json.trusted.packages: com.fp.boot_demo_kafka_consumer.messaging
+        spring.json.use.type.headers: false
+
+server:
+  port: ${SERVER_PORT:8082}
