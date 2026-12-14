@@ -20,7 +20,7 @@ This project demonstrates:
 ## Technology stack
 
 - Java 25
-- Spring Boot 4.1.2
+- Spring Boot 4.2.0
 - Spring Web MVC
 - Spring Data JPA and Hibernate
 - Spring for Apache Kafka

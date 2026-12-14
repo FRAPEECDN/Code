@@ -143,6 +143,11 @@ public class TestSimpleService {
     }
 
     @Test
+    public void testUpdateWithNullValue() {
+        assertThrows(NullPointerException.class, () -> testService.updateOne("10", null));
+    }
+
+    @Test
     public void testUpdateSaveFail() {
         when(testRepository.findById(isA(String.class))).thenReturn(Optional.of(setupData.get(1)));
         when(testRepository.save(isA(SimpleEntity.class))).thenThrow(IllegalArgumentException.class);

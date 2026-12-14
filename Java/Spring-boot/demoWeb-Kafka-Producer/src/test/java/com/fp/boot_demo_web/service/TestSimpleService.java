@@ -108,6 +108,24 @@ public class TestSimpleService {
     }
 
     @Test
+    public void testUpdateWithNullValue() {
+        assertThrows(NullPointerException.class, () -> testService.updateOne(1, null));
+        verifyNoInteractions(testRepository, kafkaTemplate);
+    }
+
+    @Test
+    public void testCreateStillSucceedsWhenPublishingFailsAsynchronously() {
+        when(testRepository.save(isA(SimpleEntity.class))).thenReturn(new SimpleEntity(1, "newValue"));
+        when(kafkaTemplate.send(anyString(), anyString(), isA(SimpleEvent.class)))
+                .thenReturn(CompletableFuture.failedFuture(new IllegalStateException("broker unavailable")));
+
+        SimpleDto saved = testService.createOne(new SimpleDto(0, "newValue"));
+
+        assertThat(saved.name(), equalTo("newValue"));
+        verify(kafkaTemplate).send(eq(SimpleEvent.TOPIC), eq("1"), isA(SimpleEvent.class));
+    }
+
+    @Test
     public void testDelete() {
         when(testRepository.findById(1)).thenReturn(Optional.of(setupData.get(1)));
         Mockito.doNothing().when(testRepository).delete(isA(SimpleEntity.class));

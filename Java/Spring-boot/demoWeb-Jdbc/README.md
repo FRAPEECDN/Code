@@ -18,7 +18,7 @@ authorization.
 ## Technology stack
 
 - Java 25
-- Spring Boot 4.1.2
+- Spring Boot 4.2.0
 - Spring Web MVC and Spring JDBC
 - PostgreSQL 17 for local and integration-test databases
 - H2 in PostgreSQL compatibility mode for repository tests

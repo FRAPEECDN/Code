@@ -2,7 +2,11 @@ package com.fp.boot_demo_web.repository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.util.Optional;
 
@@ -10,6 +14,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jdbc.test.autoconfigure.JdbcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.PreparedStatementCreator;
+import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.test.context.ActiveProfiles;
 
 import com.fp.boot_demo_web.model.entities.SimpleEntity;
@@ -56,6 +63,22 @@ class TestSimpleRepository {
         repository.delete(saved);
 
         assertFalse(repository.findById(saved.getId()).isPresent());
+    }
+
+    @Test
+    void rejectsUpdatesForMissingRecords() {
+        assertThrows(IllegalArgumentException.class,
+                () -> repository.save(new SimpleEntity(404, "missing")));
+    }
+
+    @Test
+    void reportsWhenAnInsertDoesNotReturnGeneratedId() {
+        JdbcTemplate jdbcTemplate = mock(JdbcTemplate.class);
+        when(jdbcTemplate.update(any(PreparedStatementCreator.class), any(KeyHolder.class))).thenReturn(1);
+        SimpleRepository isolatedRepository = new SimpleRepository(jdbcTemplate);
+
+        assertThrows(IllegalStateException.class,
+                () -> isolatedRepository.save(new SimpleEntity(0, "without generated id")));
     }
 
 }

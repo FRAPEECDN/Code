@@ -73,8 +73,26 @@ class MfaLoginFlowTests {
 		mockMvc.perform(get("/author").session(session))
 				.andExpect(status().isOk())
 				.andExpect(content().string("Author access works!"));
+
 		mockMvc.perform(get("/admin").session(session))
 				.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void showsAnErrorOnTheMfaChallengeAfterAnInvalidCode() throws Exception {
+		MockHttpSession session = loginWithPassword("user");
+
+		mockMvc.perform(get("/mfa?error=true").session(session))
+				.andExpect(status().isOk())
+				.andExpect(content().string(org.hamcrest.Matchers.containsString("That code was not accepted")));
+	}
+
+	@Test
+	void mainStartsTheApplicationWithoutAnEmbeddedServer() {
+		SecuritydemoApplication.main(new String[] {
+				"--spring.main.web-application-type=none",
+				"--spring.main.banner-mode=off"
+		});
 	}
 
 	private MockHttpSession loginWithPassword(String username) throws Exception {

@@ -51,7 +51,7 @@ configured.
 ## Technology
 
 - Java 25
-- Spring Boot 4.1.2
+- Spring Boot 4.2.0
 - Spring Web MVC, Spring Data JPA, and Hibernate
 - PostgreSQL 17 for local use and integration tests
 - H2 in PostgreSQL compatibility mode for unit and repository tests

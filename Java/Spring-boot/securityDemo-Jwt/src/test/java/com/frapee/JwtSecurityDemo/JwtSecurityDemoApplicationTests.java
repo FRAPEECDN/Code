@@ -10,4 +10,12 @@ class JwtSecurityDemoApplicationTests {
 	void contextLoads() {
 	}
 
+	@Test
+	void mainStartsTheApplicationWithoutAnEmbeddedServer() {
+		JwtSecurityDemoApplication.main(new String[] {
+				"--spring.main.web-application-type=none",
+				"--spring.main.banner-mode=off"
+		});
+	}
+
 }

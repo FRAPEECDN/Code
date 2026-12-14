@@ -3,6 +3,7 @@ package com.frapee.securitydemo.security;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
@@ -43,5 +44,21 @@ class MfaServiceTests {
 
 		assertEquals(32, userSecret.length());
 		assertNotEquals(userSecret, adminSecret);
+	}
+
+	@Test
+	void rejectsUnknownUsersAndMalformedSecrets() {
+		assertThrows(IllegalArgumentException.class, () -> mfaService.getSecretForUser("unknown"));
+		assertThrows(IllegalArgumentException.class,
+				() -> mfaService.generateCode("", Instant.ofEpochSecond(59)));
+		assertThrows(IllegalArgumentException.class,
+				() -> mfaService.generateCode("=", Instant.ofEpochSecond(59)));
+		assertThrows(IllegalArgumentException.class,
+				() -> mfaService.generateCode("invalid!", Instant.ofEpochSecond(59)));
+	}
+
+	@Test
+	void acceptsPaddedBase32Secrets() {
+		assertEquals("287082", mfaService.generateCode(RFC_6238_SHA1_SECRET + "====", Instant.ofEpochSecond(59)));
 	}
 }
