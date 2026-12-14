@@ -83,6 +83,8 @@ class TestDepartmentService {
         StudentDto student = studentService.createOne(
                 new StudentDto(null, "Registered Student", 1, true, null, Set.of()));
         studentService.registerForCourse(student.id(), movedCourse.id());
+        assertThat(departmentService.getCourse(secondDepartment.id(), movedCourse.id()).studentIds())
+                .containsExactly(student.id());
 
         assertThatThrownBy(() -> departmentService.deleteCourse(movedCourse.id()))
                 .isInstanceOf(IllegalStateException.class);
@@ -130,6 +132,54 @@ class TestDepartmentService {
 
         assertThatThrownBy(() -> departmentService.getCourse(otherDepartment.id(), course.id()))
                 .isInstanceOf(EntityNotFoundException.class);
+        assertThatThrownBy(() -> departmentService.updateCourse(otherDepartment.id(), course.id(),
+                courseInput("LOOKUP-102", "Wrong Department", otherDepartment.id(), Set.of())))
+                .isInstanceOf(EntityNotFoundException.class);
+        assertThatThrownBy(() -> departmentService.deleteCourse(otherDepartment.id(), course.id()))
+                .isInstanceOf(EntityNotFoundException.class);
+    }
+
+    @Test
+    void rejectsInvalidDepartmentAndCourseRequests() {
+        DepartmentDto department = departmentService.createOne(
+                new DepartmentDto(null, "Validation Department", DepartmentType.SCIENCE, Set.of()));
+
+        assertThatThrownBy(() -> departmentService.createOne(
+                new DepartmentDto(99, "Explicit ID", DepartmentType.SCIENCE, Set.of())))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> departmentService.createOne(
+                new DepartmentDto(null, "Courses Must Be Created Separately",
+                        DepartmentType.SCIENCE, Set.of(1))))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> departmentService.updateOne(department.id(),
+                new DepartmentDto(department.id() + 1, "Mismatched ID", DepartmentType.SCIENCE, Set.of())))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> departmentService.getOne(0))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> departmentService.createCourse(
+                courseInput("VALID-101", "Invalid Department", null, Set.of())))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> departmentService.createCourse(
+                courseInput("VALID-101", "Students Managed Separately", department.id(), Set.of(1))))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> departmentService.createCourse(
+                new CourseDto(null, "VALID-102", "Null Students", 100.0,
+                        true, CourseLevel.INTRODUCTORY, department.id(), null)))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> departmentService.createCourse(
+                courseInput("VALID-102", "Invalid Student ID", department.id(), Set.of(0))))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        CourseDto course = departmentService.createCourse(
+                courseInput("VALID-103", "Course", department.id(), Set.of()));
+        assertThatThrownBy(() -> departmentService.updateCourse(course.id(),
+                new CourseDto(course.id(), course.code(), course.title(), course.tuition(), course.active(),
+                        course.level(), department.id(), Set.of(123))))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> departmentService.updateCourse(course.id(),
+                new CourseDto(course.id() + 1, course.code(), course.title(), course.tuition(), course.active(),
+                        course.level(), department.id(), Set.of())))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     private static CourseDto courseInput(String code, String title, Integer departmentId, Set<Integer> studentIds) {

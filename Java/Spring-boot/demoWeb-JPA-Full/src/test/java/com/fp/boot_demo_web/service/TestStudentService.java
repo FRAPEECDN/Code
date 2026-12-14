@@ -3,6 +3,7 @@ package com.fp.boot_demo_web.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.HashSet;
 import java.util.Set;
 
 import jakarta.validation.ConstraintViolationException;
@@ -145,6 +146,41 @@ class TestStudentService {
         assertThat(stored.getName()).isEqualTo("Persisted Student");
         assertThat(stored.getAcademicYear()).isEqualTo(1);
         assertThat(stored.getActive()).isTrue();
+    }
+
+    @Test
+    void rejectsInvalidStudentIdsAndCourseReferences() {
+        StudentDto student = studentService.createOne(studentInput(null, "Validated Student", 1, true, Set.of()));
+
+        assertThatThrownBy(() -> studentService.createOne(
+                studentInput(99, "Explicit ID", 1, true, Set.of())))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> studentService.createOne(
+                new StudentDto(null, "Profile ID", 1, true, 99, Set.of())))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> studentService.createOne(
+                studentInput(null, "Null Courses", 1, true, null)))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> studentService.createOne(
+                studentInput(null, "Invalid Course ID", 1, true, Set.of(0))))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> studentService.createOne(
+                studentInput(null, "Missing Course", 1, true, Set.of(999))))
+                .isInstanceOf(EntityNotFoundException.class);
+        assertThatThrownBy(() -> studentService.updateOne(student.id(),
+                new StudentDto(student.id(), "Unexpected Profile", 1, true, 99, Set.of())))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> studentService.updateOne(student.id(),
+                studentInput(student.id() + 1, "Mismatched ID", 1, true, Set.of())))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> studentService.getOne(0))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        Set<Integer> nullCourseId = new HashSet<>();
+        nullCourseId.add(null);
+        assertThatThrownBy(() -> studentService.createOne(
+                studentInput(null, "Null Course ID", 1, true, nullCourseId)))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     private CourseEntity saveCourse(DepartmentEntity department, String code) {

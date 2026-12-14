@@ -17,7 +17,7 @@ include Spring Security.
 ## Technology
 
 - Java 25
-- Spring Boot 4.1.2
+- Spring Boot 4.2.0
 - Spring Web MVC and Spring Data MongoDB
 - MongoDB, using the existing Docker setup in
   [foundation-mongodb](../../Foundation/foundation-mongodb/README.md)

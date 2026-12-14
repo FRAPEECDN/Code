@@ -1,6 +1,6 @@
 # Demo Web Kafka Consumer
 
-A Java 25 service built with Spring Boot 4.1.2 consumes simple-record change
+A Java 25 service built with Spring Boot 4.2.0 consumes simple-record change
 events from Kafka and exposes the latest received events through a REST API,
 Swagger UI, and a small browser page. It pairs with
 [demoWeb-Kafka-Producer](../demoWeb-Kafka-Producer/README.md), which persists
@@ -64,9 +64,19 @@ outbox-based production event-delivery guarantee.
 
 ## Test
 
+Run the unit tests without a broker:
+
 ```powershell
 .\mvnw.cmd test
 ```
 
-The tests cover the event API and bounded in-memory event history. They do not
-require a running Kafka broker.
+Run all tests, including the Kafka integration test:
+
+```powershell
+.\mvnw.cmd verify
+```
+
+The integration test starts Kafka 4.1.1 with Testcontainers, sends producer-
+compatible `UPSERT` and `DELETE` JSON messages, and verifies they appear in the
+events API. It requires a working Docker daemon. JaCoCo writes its report to
+`target/site/jacoco/index.html` and enforces at least 96% line coverage.

@@ -10,4 +10,12 @@ class SecuritydemoApplicationTests {
 	void contextLoads() {
 	}
 
+	@Test
+	void mainStartsTheApplicationWithoutAnEmbeddedServer() {
+		SecuritydemoApplication.main(new String[] {
+				"--spring.main.web-application-type=none",
+				"--spring.main.banner-mode=off"
+		});
+	}
+
 }

@@ -1,11 +1,14 @@
 package com.fp.demo_web_rest.client;
 
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
+
+import java.io.IOException;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -62,6 +65,32 @@ class ExternalPostClientTest {
 				.andRespond(withStatus(HttpStatus.SERVICE_UNAVAILABLE));
 
 		assertThrows(ExternalServiceException.class, () -> externalPostClient.getPost(42));
+		server.verify();
+	}
+
+	@Test
+	void getPostMapsAnEmptyExternalResponse() {
+		server.expect(requestTo(BASE_URL + "/posts/42"))
+				.andRespond(withSuccess("", MediaType.APPLICATION_JSON));
+
+		ExternalServiceException exception = assertThrows(ExternalServiceException.class,
+				() -> externalPostClient.getPost(42));
+
+		assertTrue(exception.getMessage().contains("empty response"));
+		server.verify();
+	}
+
+	@Test
+	void getPostMapsConnectionFailures() {
+		server.expect(requestTo(BASE_URL + "/posts/42"))
+				.andRespond(request -> {
+					throw new IOException("connection refused");
+				});
+
+		ExternalServiceException exception = assertThrows(ExternalServiceException.class,
+				() -> externalPostClient.getPost(42));
+
+		assertTrue(exception.getMessage().contains("could not be reached"));
 		server.verify();
 	}
 }

@@ -13,4 +13,16 @@ class BootDemoWebApplicationTests {
 	void contextLoads() {
 	}
 
+	@Test
+	void mainStartsTheApplicationWithAnInMemoryDatabase() {
+		BootDemoWebApplication.main(new String[] {
+				"--spring.datasource.url=jdbc:h2:mem:producer-main;MODE=PostgreSQL",
+				"--spring.datasource.username=sa",
+				"--spring.datasource.password=",
+				"--spring.jpa.hibernate.ddl-auto=create-drop",
+				"--spring.main.web-application-type=none",
+				"--spring.main.banner-mode=off"
+		});
+	}
+
 }

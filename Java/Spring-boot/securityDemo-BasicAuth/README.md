@@ -16,7 +16,7 @@ This project is intentionally small and instructional. It demonstrates:
 ## Technology stack
 
 - Java 25
-- Spring Boot 4.1.2
+- Spring Boot 4.2.0
 - Spring Security
 - Spring Web MVC
 - Spring HATEOAS
@@ -246,7 +246,7 @@ This is a demonstration app, not a production security implementation. It intent
 
 The Maven project is named `securityDemo-BasicAuth`. The build is configured in [pom.xml](pom.xml). The core relevant settings are:
 
-- Spring Boot parent: `4.1.2`
+- Spring Boot parent: `4.2.0`
 - Java version: `25`
 - Springdoc OpenAPI UI version: `3.2.0`
 - Included starter dependencies:

@@ -18,7 +18,7 @@ This is a learning example, not a production-ready security configuration.
 ## Technology stack
 
 - Java 25
-- Spring Boot 4.1.2
+- Spring Boot 4.2.0
 - Spring Security
 - Spring Web
 - JJWT 0.13.0
@@ -213,4 +213,4 @@ On Windows:
 
 ## Maven configuration
 
-Build and dependency configuration is in [pom.xml](pom.xml). The project is named `securityDemo-Jwt` and uses Spring Boot 4.1.2 with Java 25, Springdoc OpenAPI UI 3.2.0, JJWT 0.13.0, and the Maven wrapper.
+Build and dependency configuration is in [pom.xml](pom.xml). The project is named `securityDemo-Jwt` and uses Spring Boot 4.2.0 with Java 25, Springdoc OpenAPI UI 3.2.0, JJWT 0.13.0, and the Maven wrapper.

@@ -17,7 +17,7 @@ This is an instructional project, not production authentication software. Demo u
 ## Technology
 
 - Java 25
-- Spring Boot 4.1.2 and Spring Security
+- Spring Boot 4.2.0 and Spring Security
 - Spring Web MVC
 - Springdoc OpenAPI UI 3.2.0
 - Maven wrapper

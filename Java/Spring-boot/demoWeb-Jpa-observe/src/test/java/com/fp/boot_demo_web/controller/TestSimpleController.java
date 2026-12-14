@@ -111,6 +111,15 @@ public class TestSimpleController {
     }
 
     @Test
+    public void testConflictResponse() throws Exception {
+        when(service.getAll()).thenThrow(new IllegalArgumentException("Invalid query"));
+
+        mvc.perform(MockMvcRequestBuilders.get(PATH).accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isConflict())
+                .andExpect(content().string("Internal conflict happened."));
+    }
+
+    @Test
     public void testSearch() throws Exception {
         final List<SimpleDto> setupData = List.of(
                 new SimpleDto(1, "apple"),
