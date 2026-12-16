@@ -6,10 +6,11 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import com.frapee.securitydemo.controller.ApiController;
 
@@ -22,7 +23,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.core.ParameterizedTypeReference;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class TestApiControllerREST {
@@ -32,6 +32,9 @@ public class TestApiControllerREST {
     private static final String PASSWORD = "password";
     private static final String COOKIE = "Cookie";
     private static final String TOKEN = "XSRF-TOKEN=";
+    private final RestClient restClient = RestClient.builder()
+            .requestFactory(new SimpleClientHttpRequestFactory())
+            .build();
 
     @Autowired
     private CsrfTokenRepository csrfTokenRepository;
@@ -41,16 +44,10 @@ public class TestApiControllerREST {
 
     @BeforeEach
     public void activateCsrt() throws Exception{
-        final RestTemplate restTemplate = new RestTemplate();
         final HttpHeaders httpHeaders = generateSecurityOnlyHeaders();
             
         final HttpEntity<String> httpEntity = new HttpEntity<>("abc", httpHeaders);        
-        final ResponseEntity<String> response = restTemplate.exchange(
-            generatePath(),
-            HttpMethod.POST,
-            httpEntity,
-            new ParameterizedTypeReference<String>(){}
-        );
+        final ResponseEntity<String> response = exchange(generatePath(), HttpMethod.POST, httpEntity, String.class);
         assertNotNull(response);
         assertEquals(response.getStatusCode(), HttpStatus.FOUND);
     }
@@ -58,15 +55,9 @@ public class TestApiControllerREST {
     @Test
     @DirtiesContext
     public void testGet() throws Exception {
-        final RestTemplate restTemplate = new RestTemplate();
         final HttpHeaders httpHeaders = generateHeaders();
         final HttpEntity<String> httpEntity = new HttpEntity<>(httpHeaders);        
-        final ResponseEntity<String> response = restTemplate.exchange(
-            generatePath(),
-            HttpMethod.GET,
-            httpEntity,
-            new ParameterizedTypeReference<String>(){}
-        );
+        final ResponseEntity<String> response = exchange(generatePath(), HttpMethod.GET, httpEntity, String.class);
 
         assertNotNull(response);
         assertEquals(response.getStatusCode(), HttpStatus.OK);
@@ -76,16 +67,10 @@ public class TestApiControllerREST {
     @Test
     @DirtiesContext
     public void testCreate() throws Exception {
-        final RestTemplate restTemplate = new RestTemplate();
         final HttpHeaders httpHeaders = generateHeaders();
         
         final HttpEntity<String> httpEntity = new HttpEntity<>("abc", httpHeaders);        
-        final ResponseEntity<String> response = restTemplate.exchange(
-            generatePath(),
-            HttpMethod.POST,
-            httpEntity,
-            new ParameterizedTypeReference<String>(){}
-        );
+        final ResponseEntity<String> response = exchange(generatePath(), HttpMethod.POST, httpEntity, String.class);
         assertNotNull(response);
         assertEquals(response.getStatusCode(), HttpStatus.CREATED);
         assertEquals(response.getBody(), ApiController.POSTED);        
@@ -94,15 +79,10 @@ public class TestApiControllerREST {
     @Test
     @DirtiesContext
     public void testUpdate() throws Exception {
-        final RestTemplate restTemplate = new RestTemplate();
         final HttpHeaders httpHeaders = generateHeaders();
         final HttpEntity<String> httpEntity = new HttpEntity<>("abc", httpHeaders);        
-        final ResponseEntity<String> response = restTemplate.exchange(
-            generatePath() + "/1",
-            HttpMethod.PUT,
-            httpEntity,
-            new ParameterizedTypeReference<String>(){}
-        );
+        final ResponseEntity<String> response = exchange(generatePath() + "/1", HttpMethod.PUT, httpEntity,
+                String.class);
         assertNotNull(response);
         assertEquals(response.getStatusCode(), HttpStatus.OK);
         assertEquals(response.getBody(), ApiController.PUT);          
@@ -111,15 +91,10 @@ public class TestApiControllerREST {
     @Test
     @DirtiesContext
     public void testDelete() throws Exception {
-        final RestTemplate restTemplate = new RestTemplate();
         final HttpHeaders httpHeaders = generateHeaders();
         final HttpEntity<String> httpEntity = new HttpEntity<>(httpHeaders);        
-        final ResponseEntity<Object> response = restTemplate.exchange(
-            generatePath() + "/1",
-            HttpMethod.DELETE,
-            httpEntity,
-            new ParameterizedTypeReference<Object>(){}
-        );
+        final ResponseEntity<Object> response = exchange(generatePath() + "/1", HttpMethod.DELETE, httpEntity,
+                Object.class);
         assertEquals(response.getStatusCode(), HttpStatus.NO_CONTENT);
         assertNull(response.getBody());
     }     
@@ -132,8 +107,22 @@ public class TestApiControllerREST {
         return "http://localhost:" + randomServerPort + PATH;
     }
 
+    private <T> ResponseEntity<T> exchange(String uri, HttpMethod method, HttpEntity<?> entity, Class<T> responseType) {
+        RestClient.RequestBodySpec request = restClient.method(method)
+                .uri(uri)
+                .headers(headers -> {
+                    headers.putAll(entity.getHeaders());
+                    headers.setBasicAuth(USER, PASSWORD);
+                });
+        if (entity.hasBody()) {
+            request.body(entity.getBody());
+        }
+        return request.retrieve().toEntity(responseType);
+    }
+
     private HttpHeaders generateSecurityOnlyHeaders() {
         final HttpHeaders httpHeaders = new HttpHeaders();
+        httpHeaders.setAccept(java.util.List.of(MediaType.TEXT_HTML));
         httpHeaders.setContentType(MediaType.APPLICATION_JSON);
         httpHeaders.setBasicAuth(USER, PASSWORD);
         return httpHeaders;        

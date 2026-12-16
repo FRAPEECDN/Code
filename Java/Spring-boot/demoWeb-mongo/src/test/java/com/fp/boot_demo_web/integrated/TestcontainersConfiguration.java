@@ -10,7 +10,7 @@ import org.testcontainers.mongodb.MongoDBContainer;
 public class TestcontainersConfiguration {
 
     /** Starts MongoDB 8 as a single-node replica set. */
-    @Bean
+    @Bean(destroyMethod = "stop")
     @ServiceConnection
     MongoDBContainer mongoDbContainer() {
         return new MongoDBContainer("mongo:8.0").withReplicaSet();

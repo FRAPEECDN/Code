@@ -9,7 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 
 import com.frapee.JwtSecurityDemo.controllers.AdminController;
 import com.frapee.JwtSecurityDemo.jwt.JwtResponse;
@@ -24,7 +24,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.core.ParameterizedTypeReference;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class TestAdminControllerREST {
@@ -35,6 +34,7 @@ public class TestAdminControllerREST {
     private static final String PASSWORD = "password";
     private static final String COOKIE = "Cookie";
     private static final String TOKEN = "XSRF-TOKEN=";
+    private final RestClient restClient = RestClient.create();
 
     @Autowired
     private CsrfTokenRepository csrfTokenRepository;
@@ -46,16 +46,11 @@ public class TestAdminControllerREST {
 
     @BeforeEach
     public void activateCsrtAndLogin() throws Exception{
-        final RestTemplate restTemplate = new RestTemplate();
         final HttpHeaders httpHeaders = generateLoginHeaders();
         final LoginRequest request = new LoginRequest(USER, PASSWORD);
         final HttpEntity<LoginRequest> httpEntity = new HttpEntity<>(request, httpHeaders);        
-        final ResponseEntity<JwtResponse> response = restTemplate.exchange(
-            generateLoginPath(),
-            HttpMethod.POST,
-            httpEntity,
-            new ParameterizedTypeReference<JwtResponse>(){}
-        );
+        final ResponseEntity<JwtResponse> response = exchange(generateLoginPath(), HttpMethod.POST, httpEntity,
+                JwtResponse.class);
         assertNotNull(response);
         assertEquals(response.getStatusCode(), HttpStatus.OK);
         accessToken = response.getBody().getToken();
@@ -64,15 +59,9 @@ public class TestAdminControllerREST {
     @Test
     @DirtiesContext
     public void testGet() throws Exception {
-        final RestTemplate restTemplate = new RestTemplate();
         final HttpHeaders httpHeaders = generateHeaders();
         final HttpEntity<String> httpEntity = new HttpEntity<>(httpHeaders);        
-        final ResponseEntity<String> response = restTemplate.exchange(
-            generatePath(),
-            HttpMethod.GET,
-            httpEntity,
-            new ParameterizedTypeReference<String>(){}
-        );
+        final ResponseEntity<String> response = exchange(generatePath(), HttpMethod.GET, httpEntity, String.class);
 
         assertNotNull(response);
         assertEquals(response.getStatusCode(), HttpStatus.OK);
@@ -82,16 +71,10 @@ public class TestAdminControllerREST {
     @Test
     @DirtiesContext
     public void testCreate() throws Exception {
-        final RestTemplate restTemplate = new RestTemplate();
         final HttpHeaders httpHeaders = generateHeaders();
         
         final HttpEntity<String> httpEntity = new HttpEntity<>("abc", httpHeaders);        
-        final ResponseEntity<String> response = restTemplate.exchange(
-            generatePath(),
-            HttpMethod.POST,
-            httpEntity,
-            new ParameterizedTypeReference<String>(){}
-        );
+        final ResponseEntity<String> response = exchange(generatePath(), HttpMethod.POST, httpEntity, String.class);
         assertNotNull(response);
         assertEquals(response.getStatusCode(), HttpStatus.CREATED);
         assertEquals(response.getBody(), AdminController.POSTED);        
@@ -100,15 +83,10 @@ public class TestAdminControllerREST {
     @Test
     @DirtiesContext
     public void testUpdate() throws Exception {
-        final RestTemplate restTemplate = new RestTemplate();
         final HttpHeaders httpHeaders = generateHeaders();
         final HttpEntity<String> httpEntity = new HttpEntity<>("abc", httpHeaders);        
-        final ResponseEntity<String> response = restTemplate.exchange(
-            generatePath() + "/1",
-            HttpMethod.PUT,
-            httpEntity,
-            new ParameterizedTypeReference<String>(){}
-        );
+        final ResponseEntity<String> response = exchange(generatePath() + "/1", HttpMethod.PUT, httpEntity,
+                String.class);
         assertNotNull(response);
         assertEquals(response.getStatusCode(), HttpStatus.OK);
         assertEquals(response.getBody(), AdminController.PUT);          
@@ -117,15 +95,10 @@ public class TestAdminControllerREST {
     @Test
     @DirtiesContext
     public void testDelete() throws Exception {
-        final RestTemplate restTemplate = new RestTemplate();
         final HttpHeaders httpHeaders = generateHeaders();
         final HttpEntity<String> httpEntity = new HttpEntity<>(httpHeaders);        
-        final ResponseEntity<Object> response = restTemplate.exchange(
-            generatePath() + "/1",
-            HttpMethod.DELETE,
-            httpEntity,
-            new ParameterizedTypeReference<Object>(){}
-        );
+        final ResponseEntity<Object> response = exchange(generatePath() + "/1", HttpMethod.DELETE, httpEntity,
+                Object.class);
         assertEquals(response.getStatusCode(), HttpStatus.NO_CONTENT);
         assertNull(response.getBody());
     }     
@@ -140,6 +113,16 @@ public class TestAdminControllerREST {
 
     private String generateLoginPath() {
         return "http://localhost:" + randomServerPort + LOGIN_PATH;
+    }
+
+    private <T> ResponseEntity<T> exchange(String uri, HttpMethod method, HttpEntity<?> entity, Class<T> responseType) {
+        RestClient.RequestBodySpec request = restClient.method(method)
+                .uri(uri)
+                .headers(headers -> headers.putAll(entity.getHeaders()));
+        if (entity.hasBody()) {
+            request.body(entity.getBody());
+        }
+        return request.retrieve().toEntity(responseType);
     }
 
     private HttpHeaders generateLoginHeaders() {

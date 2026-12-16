@@ -23,6 +23,7 @@ import foundation.io.serialization.SerializationExamples;
  * {@link StructuredTaskScope} is a preview API in Java 25.
  * Its use is confined to the Java 25 source set and preview flags.
  */
+@SuppressWarnings("preview")
 public final class StructuredConcurrencyExample {
     private StructuredConcurrencyExample() {
     }

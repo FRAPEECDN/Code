@@ -1,4 +1,4 @@
-package com.fp.boot_demo_web.integrated.RestTemplate;
+package com.fp.boot_demo_web.integrated.RestClient;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -10,14 +10,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Import;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.web.util.UriComponentsBuilder;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.util.UriComponentsBuilder;
 
 import com.fp.boot_demo_web.integrated.TestcontainersConfiguration;
 import com.fp.boot_demo_web.model.dto.SimpleDto;
@@ -26,14 +27,17 @@ import com.fp.boot_demo_web.model.dto.SimpleDto;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @Import(TestcontainersConfiguration.class)
 @ActiveProfiles("it")
-class SimpleControllerRestTemplateIT {
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
+class SimpleControllerRestClientIT {
 
     private static final String PATH = "/api/simple";
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-    private final RestTemplate restTemplate = new RestTemplate(new JdkClientHttpRequestFactory());
+    private final RestClient restClient = RestClient.builder()
+            .requestFactory(new JdkClientHttpRequestFactory())
+            .build();
 
     @LocalServerPort
     private int port;
@@ -48,7 +52,7 @@ class SimpleControllerRestTemplateIT {
 
     @Test
     void getsAllRecords() {
-        ResponseEntity<SimpleDto[]> response = restTemplate.getForEntity(url(), SimpleDto[].class);
+        ResponseEntity<SimpleDto[]> response = restClient.get().uri(url()).retrieve().toEntity(SimpleDto[].class);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -59,7 +63,7 @@ class SimpleControllerRestTemplateIT {
     void getsRecordById() {
         Integer id = jdbcTemplate.queryForObject("SELECT id FROM simple WHERE name = ?", Integer.class, "banana");
 
-        ResponseEntity<SimpleDto> response = restTemplate.getForEntity(url() + "/" + id, SimpleDto.class);
+        ResponseEntity<SimpleDto> response = restClient.get().uri(url() + "/" + id).retrieve().toEntity(SimpleDto.class);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -68,14 +72,15 @@ class SimpleControllerRestTemplateIT {
 
     @Test
     void createsRecordAndReadsItBack() {
-        ResponseEntity<SimpleDto> created = restTemplate.postForEntity(url(),
-                new SimpleDto(0, "coconut"), SimpleDto.class);
+        ResponseEntity<SimpleDto> created = restClient.post().uri(url()).body(new SimpleDto(0, "coconut"))
+                .retrieve().toEntity(SimpleDto.class);
 
         assertEquals(HttpStatus.CREATED, created.getStatusCode());
         assertNotNull(created.getBody());
         SimpleDto saved = created.getBody();
 
-        ResponseEntity<SimpleDto> readBack = restTemplate.getForEntity(url() + "/" + saved.id(), SimpleDto.class);
+        ResponseEntity<SimpleDto> readBack = restClient.get().uri(url() + "/" + saved.id())
+                .retrieve().toEntity(SimpleDto.class);
         assertEquals(HttpStatus.OK, readBack.getStatusCode());
         assertEquals(saved, readBack.getBody());
     }
@@ -83,9 +88,10 @@ class SimpleControllerRestTemplateIT {
     @Test
     void updatesRecord() {
         Integer id = jdbcTemplate.queryForObject("SELECT id FROM simple WHERE name = ?", Integer.class, "banana");
-        restTemplate.put(url() + "/" + id, new SimpleDto(id, "coconut"));
+        restClient.put().uri(url() + "/" + id).body(new SimpleDto(id, "coconut")).retrieve().toBodilessEntity();
 
-        ResponseEntity<SimpleDto> updated = restTemplate.getForEntity(url() + "/" + id, SimpleDto.class);
+        ResponseEntity<SimpleDto> updated = restClient.get().uri(url() + "/" + id)
+                .retrieve().toEntity(SimpleDto.class);
         assertEquals(HttpStatus.OK, updated.getStatusCode());
         assertNotNull(updated.getBody());
         assertEquals("coconut", updated.getBody().name());
@@ -94,7 +100,7 @@ class SimpleControllerRestTemplateIT {
     @Test
     void deletesRecord() {
         Integer id = jdbcTemplate.queryForObject("SELECT id FROM simple WHERE name = ?", Integer.class, "banana");
-        restTemplate.delete(url() + "/" + id);
+        restClient.delete().uri(url() + "/" + id).retrieve().toBodilessEntity();
         assertEquals(0, jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM simple WHERE id = ?", Integer.class, id));
     }
@@ -102,7 +108,8 @@ class SimpleControllerRestTemplateIT {
     @Test
     void patchesRecord() {
         Integer id = jdbcTemplate.queryForObject("SELECT id FROM simple WHERE name = ?", Integer.class, "banana");
-        restTemplate.patchForObject(url() + "/" + id, new SimpleDto(id, "coconut"), SimpleDto.class);
+        restClient.patch().uri(url() + "/" + id).body(new SimpleDto(id, "coconut"))
+                .retrieve().body(SimpleDto.class);
 
         assertEquals("coconut", jdbcTemplate.queryForObject(
                 "SELECT name FROM simple WHERE id = ?", String.class, id));
@@ -115,7 +122,7 @@ class SimpleControllerRestTemplateIT {
                 .queryParam("size", 1)
                 .toUriString();
 
-        ResponseEntity<String> response = restTemplate.getForEntity(uri, String.class);
+        ResponseEntity<String> response = restClient.get().uri(uri).retrieve().toEntity(String.class);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -127,7 +134,7 @@ class SimpleControllerRestTemplateIT {
 
     @Test
     void searchesRecordsWithDefaultPaging() {
-        ResponseEntity<String> response = restTemplate.getForEntity(url() + "/search", String.class);
+        ResponseEntity<String> response = restClient.get().uri(url() + "/search").retrieve().toEntity(String.class);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
@@ -140,7 +147,7 @@ class SimpleControllerRestTemplateIT {
     @Test
     void missingRecordReturnsNotFound() {
         assertThrows(HttpClientErrorException.NotFound.class,
-                () -> restTemplate.getForEntity(url() + "/{id}", SimpleDto.class, Integer.MAX_VALUE));
+                () -> restClient.get().uri(url() + "/{id}", Integer.MAX_VALUE).retrieve().toEntity(SimpleDto.class));
     }
 
     @Test
@@ -149,7 +156,7 @@ class SimpleControllerRestTemplateIT {
         SimpleDto value = new SimpleDto(missingId, "coconut");
 
         assertThrows(HttpClientErrorException.NotFound.class,
-                () -> restTemplate.put(url() + "/" + missingId, value));
+                () -> restClient.put().uri(url() + "/" + missingId).body(value).retrieve().toBodilessEntity());
     }
 
     @Test
@@ -158,7 +165,7 @@ class SimpleControllerRestTemplateIT {
         SimpleDto value = new SimpleDto(missingId, "coconut");
 
         assertThrows(HttpClientErrorException.NotFound.class,
-                () -> restTemplate.patchForObject(url() + "/" + missingId, value, SimpleDto.class));
+                () -> restClient.patch().uri(url() + "/" + missingId).body(value).retrieve().body(SimpleDto.class));
     }
 
     @Test
@@ -166,7 +173,7 @@ class SimpleControllerRestTemplateIT {
         int missingId = Integer.MAX_VALUE;
 
         assertThrows(HttpClientErrorException.NotFound.class,
-                () -> restTemplate.delete(url() + "/" + missingId));
+                () -> restClient.delete().uri(url() + "/" + missingId).retrieve().toBodilessEntity());
     }
 
     private String url() {

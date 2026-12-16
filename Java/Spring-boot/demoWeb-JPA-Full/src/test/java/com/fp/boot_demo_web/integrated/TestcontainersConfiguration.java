@@ -10,7 +10,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 public class TestcontainersConfiguration {
 
     /** Starts a PostgreSQL 17 container and supplies its connection details to Boot. */
-    @Bean
+    @Bean(destroyMethod = "stop")
     @ServiceConnection
     PostgreSQLContainer postgresContainer() {
         return new PostgreSQLContainer("postgres:17-alpine");

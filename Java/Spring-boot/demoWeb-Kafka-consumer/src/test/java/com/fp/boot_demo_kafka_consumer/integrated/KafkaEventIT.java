@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.kafka.support.serializer.JsonSerializer;
+import org.springframework.kafka.support.serializer.JacksonJsonSerializer;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -85,17 +85,18 @@ class KafkaEventIT {
             Instant occurredAt)
             throws Exception {
         SimpleEvent event = new SimpleEvent(eventId, operation, new SimpleDto(id, name), occurredAt);
-        JsonSerializer<SimpleEvent> jsonSerializer = new JsonSerializer<>();
-        jsonSerializer.setAddTypeInfo(false);
-        byte[] payload = jsonSerializer.serialize(SimpleEvent.TOPIC, event);
-        Properties properties = new Properties();
-        properties.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, KAFKA.getBootstrapServers());
-        properties.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
-        properties.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, ByteArraySerializer.class.getName());
+        try (JacksonJsonSerializer<SimpleEvent> jsonSerializer = new JacksonJsonSerializer<>()) {
+            jsonSerializer.setAddTypeInfo(false);
+            byte[] payload = jsonSerializer.serialize(SimpleEvent.TOPIC, event);
+            Properties properties = new Properties();
+            properties.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, KAFKA.getBootstrapServers());
+            properties.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
+            properties.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, ByteArraySerializer.class.getName());
 
-        try (KafkaProducer<String, byte[]> producer = new KafkaProducer<>(properties)) {
-            producer.send(new ProducerRecord<>(SimpleEvent.TOPIC, Integer.toString(id), payload))
-                    .get(10, SECONDS);
+            try (KafkaProducer<String, byte[]> producer = new KafkaProducer<>(properties)) {
+                producer.send(new ProducerRecord<>(SimpleEvent.TOPIC, Integer.toString(id), payload))
+                        .get(10, SECONDS);
+            }
         }
     }
 
