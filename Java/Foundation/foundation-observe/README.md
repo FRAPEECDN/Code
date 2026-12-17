@@ -11,6 +11,27 @@ The demo creates:
 - **Metrics:** success/failure counters and a processing-duration histogram.
 - **Logs:** OpenTelemetry API log records correlated with the active span.
 
+## Follow the code
+
+| Component | Responsibility |
+| --- | --- |
+| `App` | Reads the service name and OTLP base URL from the environment, runs two successful calls and one intentional failure, then closes the SDK. |
+| `TelemetryRuntime` | Builds the OpenTelemetry SDK, gives traces/metrics/logs one `service.name`, configures the three OTLP/HTTP exporters, and flushes them on close. |
+| `TelemetryDemo` | Creates the item-processing span and records its outcome in the counters, duration histogram, and span-correlated log. |
+| `TelemetryDemoTest` | Checks the operation's success/failure behavior without a collector. |
+| `TelemetryDemoIntegrationTest` | Uses in-memory exporters to inspect the emitted spans, metrics, and logs without Docker. |
+
+The runtime path is `App -> TelemetryRuntime.connect(...) -> TelemetryDemo.process(...)`.
+The demo method makes its span current before processing so emitted log records
+inherit the trace context. On failure it records the exception and error
+signals, rethrows the original exception, and still records duration and ends
+the span in `finally`. `App` catches only the deliberately generated failure
+so the telemetry is exported while the demonstration process exits normally.
+
+This project is the low-level SDK version. For a Spring application where Boot
+and Micrometer manage telemetry setup, compare it with
+[demoWeb-Jpa-observe](../../Spring-boot/demoWeb-Jpa-observe/README.md).
+
 ## Run against the local observability stack
 
 Start the services described in [`OBSERVABILITY.md`](../../OBSERVABILITY.md)

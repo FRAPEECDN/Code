@@ -51,7 +51,7 @@ Java 25 and use Spring Boot 4.2.0.
 | Implemented | Boot-managed observability and cross-service tracing | [demoWeb-Jpa-observe](./Spring-boot/demoWeb-Jpa-observe/README.md) retains the direct-SDK baseline and adds a `boot-native` Maven profile. The Kafka producer and consumer add the same profile for HTTP-to-Kafka trace propagation. |
 | Implemented | Java 25 compact source files and instance main methods | [foundations_25](./Foundation/foundations/foundations_25/README.MD) includes side-by-side compact and conventional source files. |
 | Implemented | AMQP 1.0 alongside Kafka | [demoWeb-Amqp10](./Spring-boot/demoWeb-Amqp10/README.md) demonstrates generic Spring Boot 4.2 AMQP 1.0 sending and listening against RabbitMQ, separately from Kafka. |
-| 3 | Resilient service-to-service REST | The outbound REST example calls a public API and covers timeouts and upstream error mapping. A local two-service exercise could demonstrate deadlines, selective retries, circuit breaking, and failure testing without depending on an external service. |
+| Implemented | Resilient service-to-service REST | [demoWeb-Resilient-REST](./Spring-boot/demoWeb-Resilient-REST/README.md) runs a local gateway and provider to demonstrate timeouts, selective retry, circuit breaking, and simulated dependency failures. |
 | 3 | GraphQL API and transport configuration | No GraphQL demo is present. A small query/mutation API would make Boot 4.2's configurable GraphQL HTTP and SSE methods tangible and contrast GraphQL with the existing REST endpoints. |
 
 ### 1. `RestTestClient` for HTTP tests
@@ -139,10 +139,11 @@ and the distinction from RabbitMQ's AMQP 0.9 support are covered in the
 
 ### 6–7. Resilient REST and GraphQL
 
-- For REST, run two local applications and simulate slow, unavailable, and
-  malformed upstream responses. Show timeouts, retry only safe/idempotent
-  operations, a circuit breaker, and an integration test that does not need
-  the public internet.
+- For REST, see the implemented
+  [demoWeb-Resilient-REST](./Spring-boot/demoWeb-Resilient-REST/README.md):
+  it runs two local applications and simulates slow, unavailable, and malformed
+  upstream responses with bounded timeouts, safe-GET retries, and a circuit
+  breaker.
 - For GraphQL, add a small API over the existing academic entities, then show
   query/mutation validation and Boot 4.2's allowed HTTP methods for GraphQL
   and SSE. Keep it separate from the CRUD API so the API styles can be
@@ -150,15 +151,20 @@ and the distinction from RabbitMQ's AMQP 0.9 support are covered in the
 
 ## Suggested order
 
-The first three recommended examples are now implemented:
+The recommended examples for HTTP testing, reliable Kafka delivery,
+Boot-managed observability, Java 25 compact source files, AMQP 1.0, and
+resilient REST are implemented:
 `RestTestClient` in [demoWeb-RestTestClient](./Spring-boot/demoWeb-RestTestClient/README.md),
 the transactional outbox in
 [demoWeb-Kafka-Outbox](./Spring-boot/demoWeb-Kafka-Outbox/README.md), and
 Boot-managed observability in
-[demoWeb-Jpa-observe](./Spring-boot/demoWeb-Jpa-observe/README.md).
+[demoWeb-Jpa-observe](./Spring-boot/demoWeb-Jpa-observe/README.md), Java 25
+compact source files in
+[foundations_25](./Foundation/foundations/foundations_25/README.MD), AMQP 1.0 in
+[demoWeb-Amqp10](./Spring-boot/demoWeb-Amqp10/README.md), and resilient REST in
+[demoWeb-Resilient-REST](./Spring-boot/demoWeb-Resilient-REST/README.md).
 
-The remaining priority is GraphQL. Add resilient REST and documented failure
-scenarios after that capability.
+The remaining priority is GraphQL.
 
 Avoid adding features only to check a version-release checklist. Each new demo
 should include a runnable scenario, a failure case, a focused automated test,

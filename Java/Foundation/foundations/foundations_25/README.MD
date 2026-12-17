@@ -2,6 +2,9 @@
 
 This module is a tested quick reference to core Java programming, compiled with the Java 25 release. It shares the core topic coverage of the Java 17 and 21 editions and adds stable Java 25 examples plus an opt-in area for preview features.
 
+For the shared lesson-to-source map and cross-version comparison, see the
+parent [Foundations README](../README.MD).
+
 ## Examples
 
 - Primitive values, wrapper types, boxing, conversions, overflow, and operators
@@ -48,13 +51,28 @@ The `java25-preview` Maven profile adds examples for structured concurrency and 
 From the repository root, run the complete Java 25 suite with preview enabled:
 
 ```powershell
-mvn -pl foundations_25 -Pjava25-preview test
+mvn -pl foundations_25 -Pjava25-preview verify
 ```
 
-Use JDK 25 for this profile. Preview build outputs are isolated under `target/java25-preview`; a normal `mvn test` does not compile or run the preview examples.
+Use JDK 25 for this profile. It adds `src/preview/java` and
+`src/preview-test/java` only for this build, and enables preview compilation
+and test execution. Outputs and the JaCoCo report are isolated under
+`target/java25-preview` (HTML: `target/java25-preview/site/jacoco/index.html`).
+A normal `mvn verify` does not compile or run the preview examples.
 
 ## Standard Build and Test
 
 ```powershell
 mvn -pl foundations_25 test
 ```
+
+The standard edition's menu is `com.frapee.App`; run it after compiling with:
+
+```powershell
+mvn -pl foundations_25 test
+java -cp foundations_25/target/classes com.frapee.App
+```
+
+Use the menu to explore the stable language/library examples. The compact
+source files above are separate launch examples, and the preview profile is
+also separate; neither is silently enabled by the ordinary menu or build.

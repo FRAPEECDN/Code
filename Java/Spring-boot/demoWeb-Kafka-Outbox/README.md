@@ -14,6 +14,23 @@ Kafka inbox in one application.
 - An inbox table that stores received event UUIDs and ignores duplicates.
 - REST visibility into pending, published, and dead-letter outbox rows.
 
+## Follow a record change through the code
+
+| Component | Responsibility |
+| --- | --- |
+| [`RecordController`](src/main/java/com/fp/kafkaoutbox/controller/RecordController.java) | Exposes CRUD operations and delegates writes to the service. |
+| [`RecordService`](src/main/java/com/fp/kafkaoutbox/service/RecordService.java) | Saves the business change and serialized outbox event in one database transaction. |
+| [`OutboxEntity`](src/main/java/com/fp/kafkaoutbox/model/OutboxEntity.java) and [`OutboxRepository`](src/main/java/com/fp/kafkaoutbox/repository/OutboxRepository.java) | Persist the stable event ID, payload, status, attempts, and timestamps. |
+| [`OutboxPublisher`](src/main/java/com/fp/kafkaoutbox/service/OutboxPublisher.java) | Polls pending rows, sends them to Kafka, and records success or retry/dead-letter state. |
+| [`RecordChangeListener`](src/main/java/com/fp/kafkaoutbox/messaging/RecordChangeListener.java) and [`InboxService`](src/main/java/com/fp/kafkaoutbox/service/InboxService.java) | Receive events and use their stable ID to suppress duplicate processing. |
+| [`InboxEntity`](src/main/java/com/fp/kafkaoutbox/model/InboxEntity.java) and [`InboxRepository`](src/main/java/com/fp/kafkaoutbox/repository/InboxRepository.java) | Store the event IDs already accepted by the consumer. |
+
+The key boundary is between the database transaction and Kafka: the API first
+commits the record and its `PENDING` outbox row together. A scheduled worker
+later reads pending rows and sends them; the consumer records an event ID before
+applying it. This makes the intent to publish durable and repeated delivery
+detectable, but the send/consume path remains at-least-once.
+
 ## What you can learn
 
 - The business row and outbox intent must commit together; publishing from the

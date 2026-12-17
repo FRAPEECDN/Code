@@ -53,6 +53,7 @@ public class OutboxPublisher {
         outbox.save(event);
         try {
             RecordChangeEvent payload = objectMapper.readValue(event.getPayload(), RecordChangeEvent.class);
+            // Wait for the broker send result before marking this row as published.
             kafkaTemplate.send(topic, payload.record().id().toString(), payload).get();
             event.markPublished();
             outbox.save(event);

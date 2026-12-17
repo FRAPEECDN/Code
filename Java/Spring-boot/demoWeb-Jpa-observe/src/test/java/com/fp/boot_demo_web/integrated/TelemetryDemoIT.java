@@ -21,7 +21,9 @@ import io.opentelemetry.sdk.metrics.data.MetricData;
 /**
  * Exercises the Spring HTTP route and verifies the spans, metrics, and logs it emits.
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(
+        webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "observability.mode=direct-sdk")
 @ActiveProfiles("test")
 @Import(TelemetryDemoTestConfiguration.class)
 class TelemetryDemoIT {

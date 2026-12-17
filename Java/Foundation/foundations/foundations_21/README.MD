@@ -17,6 +17,19 @@ This module is a tested quick reference to core Java programming, compiled with 
 
 `FoundationAsync` demonstrates `Thread.startVirtualThread`, `Executors.newVirtualThreadPerTaskExecutor`, and automatic executor shutdown with try-with-resources.
 
+For a source-by-source guide, see the parent
+[Foundations example map](../README.MD). Start the console menu with
+`com.frapee.App` after compiling:
+
+```powershell
+mvn -pl foundations_21 test
+java -cp foundations_21/target/classes com.frapee.App
+```
+
+The menu lets you run each topic separately; choose option 19 to run the
+non-interactive examples in sequence. Compare `FoundationAsync` here with the
+Java 17 edition to see which concurrency examples add virtual threads.
+
 ## Build and Test
 
 From the repository root:

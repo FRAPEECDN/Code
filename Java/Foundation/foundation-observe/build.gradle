@@ -4,6 +4,7 @@ plugins {
 
 subprojects {
     apply plugin: 'application'
+    apply plugin: 'jacoco'
 
     repositories {
         mavenCentral()
@@ -27,6 +28,19 @@ subprojects {
 
     tasks.named('test') {
         useJUnitPlatform()
+        finalizedBy tasks.named('jacocoTestReport')
+    }
+
+    jacoco {
+        toolVersion = '0.8.16'
+    }
+
+    tasks.named('jacocoTestReport') {
+        dependsOn tasks.named('test')
+        reports {
+            xml.required = true
+            html.required = true
+        }
     }
 }
 

@@ -57,6 +57,7 @@ public class RecordService {
         RecordChangeEvent event = new RecordChangeEvent(
                 UUID.randomUUID(), operation, dto, Instant.now());
         try {
+            // This method runs inside the caller's transaction, so the record and publish intent commit together.
             outbox.save(new OutboxEntity(event.eventId(), objectMapper.writeValueAsString(event)));
         } catch (JacksonException exception) {
             throw new IllegalStateException("Could not serialize outbox event", exception);

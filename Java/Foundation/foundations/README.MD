@@ -23,6 +23,30 @@ Across the modules, examples cover:
 - File paths, text and binary I/O, and resource management
 - Exceptions, annotations, and concurrency
 
+## Find an example
+
+Each edition has an `App` menu that runs a single lesson or runs the stable
+examples in sequence. The shared lesson classes keep the same names in
+`foundations_17`, `foundations_21`, and `foundations_25`, which makes the
+release-to-release comparison direct.
+
+| Lesson | Example source | What to look for |
+| --- | --- | --- |
+| Values and expressions | [FoundationPrimitives](foundations_17/src/main/java/com/frapee/FoundationPrimitives.java), [FoundationBoxing](foundations_17/src/main/java/com/frapee/FoundationBoxing.java), [FoundationOperators](foundations_17/src/main/java/com/frapee/FoundationOperators.java) | Primitive values, wrapper conversion, arithmetic, comparison, and bitwise operators. |
+| Control flow and methods | [FoundationBasics](foundations_17/src/main/java/com/frapee/FoundationBasics.java), [FoundationMethods](foundations_17/src/main/java/com/frapee/FoundationMethods.java) | Branching, switch expressions, loops/recursion, overloads, and varargs. |
+| Arrays and ordering | [FoundationArray](foundations_17/src/main/java/com/frapee/FoundationArray.java), [FoundationComparison](foundations_17/src/main/java/com/frapee/FoundationComparison.java) | Array operations and algorithms, plus the difference between natural ordering and an explicit comparator. |
+| Callbacks and functions | [FoundationCallback](foundations_17/src/main/java/com/frapee/FoundationCallback.java), [FoundationFunctional](foundations_17/src/main/java/com/frapee/FoundationFunctional.java), [FoundationLambda](foundations_17/src/main/java/com/frapee/FoundationLambda.java) | Interfaces as callback contracts, standard functional interfaces, and lambdas as implementations passed to methods. |
+| Text, dates, and files | [FoundationStrings](foundations_17/src/main/java/com/frapee/FoundationStrings.java), [FoundationEncodingStrings](foundations_17/src/main/java/com/frapee/FoundationEncodingStrings.java), [FoundationDates](foundations_17/src/main/java/com/frapee/FoundationDates.java), [FoundationFiles](foundations_17/src/main/java/com/frapee/FoundationFiles.java) | String operations, simple encodings, `java.time`, and closing file resources safely. The encoding examples are not cryptography. |
+| Errors and nulls | [FoundationExceptions](foundations_17/src/main/java/com/frapee/FoundationExceptions.java), [FoundationNull](foundations_17/src/main/java/com/frapee/FoundationNull.java), [FoundationAnnotations](foundations_17/src/main/java/com/frapee/FoundationAnnotations.java) | Explicit failure handling, null-safe choices, and annotation metadata/compiler behavior. |
+| Concurrency | [FoundationAsync](foundations_17/src/main/java/com/frapee/FoundationAsync.java) | Platform-thread and executor tasks, futures, synchronization primitives, and—by comparing module versions—Java 21 virtual threads. |
+| Java 25 type patterns | [FoundationPatternMatching](foundations_25/src/main/java/com/frapee/FoundationPatternMatching.java) | A switch that handles `null` and extracts values by their runtime type. |
+| Java 25 low-ceremony launch | [Compact source examples](foundations_25/src/compact-source/CompactSourceHello.java) | Compact source files and instance `main` methods beside an equivalent conventional class. |
+
+Start at `App.main` in the edition you are using. It prints the numbered menu
+and dispatches each selection to the corresponding lesson class; option 19
+runs the Java 17/21 edition's stable examples. The Java 25 preview examples
+are separate and require the opt-in Maven profile documented below.
+
 The Java 25 edition also includes stable type-pattern and scoped-value examples. Preview features are separated from the standard build so they do not affect the ordinary reactor test run.
 
 ## Requirements

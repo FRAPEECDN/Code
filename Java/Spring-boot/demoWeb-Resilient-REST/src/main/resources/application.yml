@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: demoWeb-Resilient-REST
+
+server:
+  port: ${SERVER_PORT:8084}
+
+resilience-demo:
+  upstream:
+    base-url: ${UPSTREAM_BASE_URL:http://localhost:8085}
+    connect-timeout: ${UPSTREAM_CONNECT_TIMEOUT:300ms}
+    read-timeout: ${UPSTREAM_READ_TIMEOUT:400ms}
+  retry:
+    max-attempts: ${UPSTREAM_MAX_ATTEMPTS:2}
+    backoff: ${UPSTREAM_RETRY_BACKOFF:100ms}
+  circuit-breaker:
+    failure-threshold: ${CIRCUIT_FAILURE_THRESHOLD:2}
+    open-duration: ${CIRCUIT_OPEN_DURATION:15s}
+  provider:
+    slow-delay: ${PROVIDER_SLOW_DELAY:2s}

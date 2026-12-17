@@ -25,6 +25,7 @@ public class InboxService {
             inbox.saveAndFlush(new InboxEntity(event.eventId()));
             return true;
         } catch (DataIntegrityViolationException ignored) {
+            // A concurrent duplicate can pass existsById; the unique event ID is the final duplicate guard.
             return false;
         }
     }

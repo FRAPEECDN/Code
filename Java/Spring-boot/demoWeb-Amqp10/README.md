@@ -13,6 +13,26 @@ client or Spring AMQP 0.9 listener APIs.
 - A local RabbitMQ 4.1.1 broker for a runnable example.
 - Kafka and AMQP comparison guidance for protocol and delivery choices.
 
+## Follow a record change
+
+1. [`RecordController`](src/main/java/com/fp/amqp10/controller/RecordController.java)
+   changes the in-memory record and calls the publisher for create, update, or
+   delete operations.
+2. [`RecordChangePublisher`](src/main/java/com/fp/amqp10/messaging/RecordChangePublisher.java)
+   wraps the operation and record in a versioned event with an event ID and
+   timestamp, then sends it to the configured AMQP 1.0 address.
+3. [`RecordChangeListener`](src/main/java/com/fp/amqp10/messaging/RecordChangeListener.java)
+   receives the event from the broker and passes it to
+   [`ReceivedEventStore`](src/main/java/com/fp/amqp10/messaging/ReceivedEventStore.java).
+4. The `GET /api/records/events` endpoint returns the listener's in-memory
+   event history. [`RecordChangeEvent`](src/main/java/com/fp/amqp10/messaging/RecordChangeEvent.java)
+   is the message contract shared by publisher and listener.
+
+The record store and received-event store are both in memory. Publishing is
+performed after the local record map changes, so this sample does not provide
+atomic database-and-message delivery; it is intended to teach the generic
+AMQP 1.0 client/listener path and compare it with Kafka.
+
 ## Technology stack
 
 - Java 25
