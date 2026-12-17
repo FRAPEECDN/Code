@@ -13,6 +13,6 @@ This folder contains standalone projects for learning core Java and common appli
 | [foundation-mongodb](foundation-mongodb/README.md) | MongoDB persistence and explicit BSON mapping, including repository operations, filtering, paging, bulk writes, aggregation, and transaction examples. |
 | [foundation-oop](foundation-oop/README.md) | Object-oriented programming examples including enums, POJOs, records, sealed types, generics, exceptions, and collections, compared across Java versions. |
 | [foundation-pojo](foundation-pojo/README.md) | An in-memory department and project management model with staff, projects, assignments, lifecycle rules, and an interactive console workflow. |
-| [foundations](foundations/README.MD) | A tested quick reference to Java language and library fundamentals, including arrays, functional interfaces, I/O, exceptions, dates, and concurrency, across Java 17, 21, and 25. |
+| [foundations](foundations/README.MD) | A tested quick reference to Java language and library fundamentals, including arrays, functional interfaces, I/O, exceptions, dates, concurrency, and Java 25 compact source files with instance `main` methods. |
 
 Many projects offer multiple Java-version variants. Their project-level READMEs describe which examples are shared, what changes between versions, and how to build and run each variant.

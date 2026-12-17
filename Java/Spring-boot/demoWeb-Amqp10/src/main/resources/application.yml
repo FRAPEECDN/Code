@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: demoWeb-Amqp10
+  amqp:
+    host: ${AMQP_HOST:localhost}
+    port: ${AMQP_PORT:5672}
+    username: ${AMQP_USERNAME:guest}
+    password: ${AMQP_PASSWORD:guest}
+    client:
+      default-to-address: "/queues/simple-record-events"
+      completion-timeout: 5s
+
+amqp10:
+  address: ${AMQP_ADDRESS:/queues/simple-record-events}
+
+server:
+  port: ${SERVER_PORT:8083}

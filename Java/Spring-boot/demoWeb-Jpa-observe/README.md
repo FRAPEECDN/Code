@@ -22,6 +22,32 @@ The SDK uses `OTEL_SERVICE_NAME` (defaults to the Spring application name) and
 paths are appended automatically. The Spring bean closes the SDK on shutdown
 so batched spans/logs and the final metric collection are flushed.
 
+## Direct SDK and Boot-managed variants
+
+This project keeps two observability implementations side by side:
+
+| Mode | Runtime setup | Maven command |
+| --- | --- | --- |
+| Direct SDK baseline | Application beans create the OpenTelemetry SDK and OTLP exporters | `.\mvnw.cmd spring-boot:run` |
+| Boot-managed variant | Spring Boot 4.2 and `spring-boot-starter-opentelemetry` auto-configure tracing, metrics, OTLP export, and logging | `.\mvnw.cmd -Pboot-native "-Dspring-boot.run.arguments=--observability.mode=boot-native" spring-boot:run` |
+
+The direct mode is the existing low-level example. It makes SDK resources,
+exporters, batching, and shutdown explicit. The Boot-managed mode delegates
+those concerns to Spring Boot and Micrometer; the `/api/observability/demo`
+endpoint creates a Micrometer observation that becomes a trace and metric.
+
+Both variants can export one common OTLP/HTTP base endpoint:
+
+```powershell
+$env:OTEL_EXPORTER_OTLP_ENDPOINT = 'http://localhost:4318'
+$env:OTEL_SERVICE_NAME = 'demoWeb-Jpa-observe'
+```
+
+The native profile uses a 100% trace sampling default and derives signal
+endpoints for traces, metrics, and logs from the common base endpoint. Override
+individual signal endpoints with `OTEL_EXPORTER_OTLP_TRACES_ENDPOINT`,
+`OTEL_EXPORTER_OTLP_METRICS_ENDPOINT`, or `OTEL_EXPORTER_OTLP_LOGS_ENDPOINT`.
+
 ## Run with the local observability stack
 
 From the `Java` directory, start the services described in
@@ -71,3 +97,9 @@ server with both successful and failing inputs, then verifies exported spans,
 metric values, and trace-correlated success/error logs.
 The existing PostgreSQL/Testcontainers integration suite can be run with
 `.\mvnw.cmd verify` when Docker is available.
+
+Verify dependency resolution and tests for the Boot-managed variant with:
+
+```powershell
+.\mvnw.cmd -Pboot-native "-Dobservability.mode=boot-native" test
+```

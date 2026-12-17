@@ -105,4 +105,15 @@
 			</plugin>
 		</plugins>
 	</build>
+	<profiles>
+		<profile>
+			<id>boot-native</id>
+			<dependencies>
+				<dependency>
+					<groupId>org.springframework.boot</groupId>
+					<artifactId>spring-boot-starter-opentelemetry</artifactId>
+				</dependency>
+			</dependencies>
+		</profile>
+	</profiles>
 </project>

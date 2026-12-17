@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: demoWeb-RestTestClient
+  datasource:
+    url: jdbc:h2:mem:resttestclient
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always

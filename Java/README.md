@@ -8,7 +8,7 @@ For the shared Java and Spring Boot observability demo, see [OBSERVABILITY.md](O
 
 | Folder | What is here |
 | --- | --- |
-| [Foundation](Foundation/README.md) | Core Java examples and standalone demos for collections, object-oriented programming, I/O and networking, JDBC, MongoDB, and reusable build templates. |
-| [Spring-boot](Spring-boot/README.md) | Spring Boot web, outbound REST-client, and security demos, from APIs with persistence to role-based, JWT, and TOTP authentication. |
+| [Foundation](Foundation/README.md) | **Practice area:** Core Java and standalone technology examples. **Learn:** Language fundamentals, object-oriented design, collections, exceptions, concurrency, I/O, networking, JDBC, MongoDB, and reusable build patterns. |
+| [Spring-boot](Spring-boot/README.md) | **Practice area:** Independent Spring Boot web, messaging, persistence, testing, observability, and security applications. **Learn:** MVC APIs, JPA/JDBC/MongoDB, Kafka, HTTP clients and test clients, OpenTelemetry, authentication, authorization, MFA, and documented operational tradeoffs. |
 
 Open the README in the project directory for its topics, Java version, prerequisites, and build, run, and test commands. Some projects include separate Java 17, 21, and 25 variants.

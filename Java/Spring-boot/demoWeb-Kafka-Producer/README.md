@@ -12,7 +12,6 @@ This project demonstrates:
 - Building a REST API with Spring MVC
 - Creating, reading, updating, and deleting records with Spring Data JPA
 - Publishing create, update, and delete events to Kafka
-- Publishing create, update, and delete events to Kafka
 - Validating request data
 - Generating OpenAPI documentation and serving Swagger UI
 - Testing web and persistence behavior with MockMvc and PostgreSQL
@@ -157,7 +156,31 @@ the broker is running.
 The Kafka send occurs after the database operation succeeds. If Kafka is
 unavailable, the producer logs the delivery failure and the database change
 remains persisted; this demo does not implement the transactional outbox
-pattern.
+pattern. For the outbox, retry, dead-letter, and idempotent-consumer version,
+see [demoWeb-Kafka-Outbox](../demoWeb-Kafka-Outbox/README.md).
+
+## Boot-managed cross-service tracing
+
+Run the producer with the Spring Boot OpenTelemetry starter:
+
+```powershell
+.\mvnw.cmd -Pboot-native spring-boot:run
+```
+
+Run the companion consumer with the same profile:
+
+```powershell
+Set-Location ..\demoWeb-Kafka-consumer
+.\mvnw.cmd -Pboot-native spring-boot:run
+```
+
+The profile exports traces, metrics, and logs through the OTLP endpoints
+configured in `application.yml`. All sampling is 100% for this local learning
+demo. The HTTP POST that creates or updates a record starts MVC observation;
+the Kafka template produces a producer span; Spring Kafka links the consumer
+listener in the second application. Search Tempo or Grafana TraceQL for the
+producer service name `demoWeb-Kafka-producer` and follow the trace into
+`demoWeb-Kafka-consumer`.
 
 On first initialization, the PostgreSQL container creates the database and
 runs [`01-schema.sql`](docker/postgres/init/01-schema.sql). Its data volume is

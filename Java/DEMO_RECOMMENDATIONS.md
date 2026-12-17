@@ -26,28 +26,38 @@ Java 25 and use Spring Boot 4.2.0.
   [foundation-mongodb](./Foundation/foundation-mongodb/README.md), and
   [demoWeb-JPA-Full](./Spring-boot/demoWeb-JPA-Full/README.md).
 - **Web and service interaction:** Spring MVC CRUD APIs, a synchronous
-  `RestClient` integration, PostgreSQL/MongoDB persistence, and a Kafka
-  producer-consumer pair. See [demoWeb-REST](./Spring-boot/demoWeb-REST/README.md),
+  `RestClient` integration, PostgreSQL/MongoDB persistence, mock and live
+  `RestTestClient` HTTP tests, Kafka producer-consumer/outbox delivery, and
+  generic AMQP 1.0 messaging.
+  See [demoWeb-REST](./Spring-boot/demoWeb-REST/README.md),
+  [demoWeb-RestTestClient](./Spring-boot/demoWeb-RestTestClient/README.md),
+  [demoWeb-Kafka-Outbox](./Spring-boot/demoWeb-Kafka-Outbox/README.md),
+  [demoWeb-Amqp10](./Spring-boot/demoWeb-Amqp10/README.md),
   [demoWeb-Kafka-Producer](./Spring-boot/demoWeb-Kafka-Producer/README.md), and
   [demoWeb-Kafka-consumer](./Spring-boot/demoWeb-Kafka-consumer/README.md).
 - **Security and operations:** Basic authentication, custom JWT, TOTP MFA,
   OpenAPI, Testcontainers, and both direct OpenTelemetry SDK and Java-agent
-  examples. See the [security demos](./Spring-boot/README.md) and
+  examples, plus Spring Boot-managed OTLP observability and HTTP-to-Kafka
+  tracing. See [demoWeb-Jpa-observe](./Spring-boot/demoWeb-Jpa-observe/README.md),
+  the [security demos](./Spring-boot/README.md), and
   [Java observability guide](./OBSERVABILITY.md).
 
 ## Recommended additions
 
 | Priority | Demo | Why it is useful |
 | --- | --- | --- |
-| 1 | Spring Boot 4.2 HTTP testing with `RestTestClient` | The current tests use MockMvc and hand-built `RestClient` integration clients. Boot 4.2 deprecates `TestRestTemplate` support; `RestTestClient` can exercise MVC with mock infrastructure or a live server and provides response assertions. |
-| 1 | Reliable database-to-Kafka delivery | The producer persists first and sends an event afterward; a Kafka failure is logged but does not undo the database write. An outbox and idempotent consumer make this failure mode and at-least-once delivery concrete. |
-| 1 | Boot-managed observability and cross-service tracing | The observability application manually constructs the OpenTelemetry SDK and OTLP exporters. A Boot-native comparison can teach Boot 4.2's common OTLP settings, OpenTelemetry semantic conventions, and trace propagation across HTTP and Kafka. |
-| 2 | Java 25 compact source files and instance main methods | Existing Java 25 examples cover several recent language features, but the reviewed examples use ordinary classes and `public static void main`. A tiny side-by-side example would show the lower-ceremony launch model and its intended learning/scripting use. |
-| 2 | AMQP 1.0 alongside Kafka | Kafka is already well represented. Boot 4.2 adds generic AMQP 1.0 support, providing a useful way to compare broker protocols and messaging APIs with the same event contract. |
+| Implemented | Spring Boot 4.2 HTTP testing with `RestTestClient` | The runnable [demoWeb-RestTestClient](./Spring-boot/demoWeb-RestTestClient/README.md) demonstrates mock MVC binding and a live random-port server. |
+| Implemented | Reliable database-to-Kafka delivery | The runnable [demoWeb-Kafka-Outbox](./Spring-boot/demoWeb-Kafka-Outbox/README.md) demonstrates transactional outbox writes, retries, dead-letter state, stable event IDs, and an idempotent inbox. |
+| Implemented | Boot-managed observability and cross-service tracing | [demoWeb-Jpa-observe](./Spring-boot/demoWeb-Jpa-observe/README.md) retains the direct-SDK baseline and adds a `boot-native` Maven profile. The Kafka producer and consumer add the same profile for HTTP-to-Kafka trace propagation. |
+| Implemented | Java 25 compact source files and instance main methods | [foundations_25](./Foundation/foundations/foundations_25/README.MD) includes side-by-side compact and conventional source files. |
+| Implemented | AMQP 1.0 alongside Kafka | [demoWeb-Amqp10](./Spring-boot/demoWeb-Amqp10/README.md) demonstrates generic Spring Boot 4.2 AMQP 1.0 sending and listening against RabbitMQ, separately from Kafka. |
 | 3 | Resilient service-to-service REST | The outbound REST example calls a public API and covers timeouts and upstream error mapping. A local two-service exercise could demonstrate deadlines, selective retries, circuit breaking, and failure testing without depending on an external service. |
 | 3 | GraphQL API and transport configuration | No GraphQL demo is present. A small query/mutation API would make Boot 4.2's configurable GraphQL HTTP and SSE methods tangible and contrast GraphQL with the existing REST endpoints. |
 
 ### 1. `RestTestClient` for HTTP tests
+
+Status: implemented in
+[demoWeb-RestTestClient](./Spring-boot/demoWeb-RestTestClient/README.md).
 
 Extend one existing CRUD project, preferably
 [demoWeb-Jdbc](./Spring-boot/demoWeb-Jdbc/README.md), with `RestTestClient`
@@ -61,6 +71,9 @@ Boot 4.2's release notes deprecate `TestRestTemplate` support and point to
 describes mock and live-server bindings.
 
 ### 2. Reliable database-to-Kafka flow
+
+Status: implemented in
+[demoWeb-Kafka-Outbox](./Spring-boot/demoWeb-Kafka-Outbox/README.md).
 
 Build on the existing
 [producer](./Spring-boot/demoWeb-Kafka-Producer/README.md) and
@@ -79,6 +92,12 @@ and therefore require idempotency.
 
 ### 3. Spring Boot 4.2 observability
 
+Status: implemented in
+[demoWeb-Jpa-observe](./Spring-boot/demoWeb-Jpa-observe/README.md), with
+cross-service profiles in
+[demoWeb-Kafka-Producer](./Spring-boot/demoWeb-Kafka-Producer/README.md) and
+[demoWeb-Kafka-consumer](./Spring-boot/demoWeb-Kafka-consumer/README.md).
+
 Keep the current direct-SDK sample as the low-level baseline. Add a
 Boot-managed variant in
 [demoWeb-Jpa-observe](./Spring-boot/demoWeb-Jpa-observe/README.md) that uses
@@ -96,6 +115,9 @@ describe the common OTLP fallback and semantic-convention support.
 
 ### 4. Java 25 compact launch examples
 
+Status: implemented in
+[foundations_25](./Foundation/foundations/foundations_25/README.MD).
+
 Add a small Java 25-only lesson to the Foundation examples that runs the same
 simple program first with a conventional class and then as a compact source
 file with an instance `main` method. Keep it separate from the shared Java
@@ -104,6 +126,9 @@ and complements its existing language-feature examples. See
 [JEP 512](https://openjdk.org/jeps/512).
 
 ### 5. AMQP 1.0 comparison
+
+Status: implemented in
+[demoWeb-Amqp10](./Spring-boot/demoWeb-Amqp10/README.md).
 
 Create a small Spring Boot 4.2 producer/consumer example using the generic
 AMQP 1.0 starter, or add it as a clearly separated variant beside the Kafka
@@ -125,11 +150,15 @@ and the distinction from RabbitMQ's AMQP 0.9 support are covered in the
 
 ## Suggested order
 
-Start with `RestTestClient` and the Java 25 compact-source lesson: both are
-small and make the existing examples more complete. Then build the outbox flow
-on the producer-consumer pair; it teaches the most important distributed
-failure case already acknowledged by that demo. Add Boot-managed observability
-next, followed by AMQP 1.0 or GraphQL as a new framework capability.
+The first three recommended examples are now implemented:
+`RestTestClient` in [demoWeb-RestTestClient](./Spring-boot/demoWeb-RestTestClient/README.md),
+the transactional outbox in
+[demoWeb-Kafka-Outbox](./Spring-boot/demoWeb-Kafka-Outbox/README.md), and
+Boot-managed observability in
+[demoWeb-Jpa-observe](./Spring-boot/demoWeb-Jpa-observe/README.md).
+
+The remaining priority is GraphQL. Add resilient REST and documented failure
+scenarios after that capability.
 
 Avoid adding features only to check a version-release checklist. Each new demo
 should include a runnable scenario, a failure case, a focused automated test,

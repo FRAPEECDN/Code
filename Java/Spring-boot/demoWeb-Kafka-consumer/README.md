@@ -60,7 +60,24 @@ then view the consumed events at:
 The broker is configured for local, unauthenticated development. The JPA
 service persists a change before publishing it; Kafka publish failures are
 logged and do not roll back PostgreSQL. This is a learning demo, not an
-outbox-based production event-delivery guarantee.
+outbox-based production event-delivery guarantee. For transactional outbox
+writes, retry state, dead-letter handling, and idempotent duplicate
+suppression, use [demoWeb-Kafka-Outbox](../demoWeb-Kafka-Outbox/README.md).
+
+## Boot-managed cross-service tracing
+
+Run this consumer with the Spring Boot OpenTelemetry starter:
+
+```powershell
+.\mvnw.cmd -Pboot-native spring-boot:run
+```
+
+Together with the producer's `-Pboot-native` profile, this demonstrates
+Spring-managed HTTP and Kafka trace propagation. A trace can begin at the
+producer's MVC request, continue through the Kafka producer, and end in this
+consumer's `@KafkaListener`. The OTLP base endpoint defaults to
+`http://localhost:4318`, and the 100% sampling setting is intended for local
+demonstrations rather than production.
 
 ## Test
 

@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: demoWeb-Kafka-Outbox
+  datasource:
+    url: jdbc:h2:mem:kafkaoutbox
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      properties:
+        spring.json.add.type.headers: false
+    consumer:
+      group-id: kafka-outbox-demo
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.fp.kafkaoutbox
+        spring.json.value.default.type: com.fp.kafkaoutbox.messaging.RecordChangeEvent
+      auto-offset-reset: earliest
+
+kafka-outbox:
+  topic: record-changes
+  max-attempts: 5
+  poll-delay-ms: 1000
